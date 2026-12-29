@@ -1,0 +1,7 @@
+name = "my-portfolio-shop"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio_shop_db"
+database_id = "15bb4ddd-dd23-42ce-99db-ea29befb1f8c"
