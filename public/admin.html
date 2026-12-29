@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Orders</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Orders Dashboard</h1>
+  <p id="summary">Loading...</p>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Date</th><th>Customer</th><th>Item</th><th>CZK</th><th>Note</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    (async () => {
+      const res = await fetch("/api/orders");
+      const { orders = [] } = await res.json();
+      const totalCzk = orders.reduce((sum, o) => sum + Number(o.price_czk || 0), 0);
+      document.getElementById("summary").textContent =
+        `Orders: ${orders.length} | Total volume: ${totalCzk.toLocaleString()} CZK`;
+      document.getElementById("rows").innerHTML = orders.map(o => `
+        <tr>
+          <td>${o.id}</td>
+          <td>${o.created_at}</td>
+          <td>${o.customer_name} (${o.customer_email})</td>
+          <td>${o.item_title}</td>
+          <td>${o.price_czk}</td>
+          <td>${o.note || ""}</td>
+        </tr>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>
