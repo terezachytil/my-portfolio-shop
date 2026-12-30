@@ -1,6 +1,3 @@
-// Minimal pure-JS QR generator for Cloudflare Pages Functions (alphanumeric/byte fallback via SVG grid)
-// Uses a compact QR encoder implementation for Version 1-6 (ECC Level M) so you need zero npm packages.
-
 const GF_EXP = new Uint8Array(512);
 const GF_LOG = new Uint8Array(256);
 (() => {
@@ -47,23 +44,24 @@ function rsEncode(data, ecLen) {
   return msg.slice(data.length);
 }
 
-// Level M capacities (data bytes, ec codewords per block, blocks) for versions 1..4
+// ECC Level M specs for Versions 1..6 (byte capacity includes 2-byte header)
 const SPECS = [
   null,
   { size: 21, totalData: 16, ecPerBlock: 10, blocks: 1 },
   { size: 25, totalData: 28, ecPerBlock: 16, blocks: 1 },
   { size: 29, totalData: 44, ecPerBlock: 26, blocks: 1 },
   { size: 33, totalData: 64, ecPerBlock: 18, blocks: 2 },
+  { size: 37, totalData: 86, ecPerBlock: 24, blocks: 2 },
+  { size: 41, totalData: 108, ecPerBlock: 16, blocks: 4 },
 ];
 
 function buildMatrix(text) {
   const bytes = new TextEncoder().encode(text);
   const spec = SPECS.find((s) => s && bytes.length + 3 <= s.totalData);
   if (!spec) {
-    throw new Error("QR payload too long for simple helper (keep SPD text shorter).");
+    throw new Error(`QR payload too long (${bytes.length} bytes).`);
   }
 
-  // Byte mode (0100) + 8-bit length + data + terminator + padding
   const bits = [];
   const pushBits = (val, len) => {
     for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
@@ -71,6 +69,7 @@ function buildMatrix(text) {
   pushBits(0b0100, 4);
   pushBits(bytes.length, 8);
   for (const b of bytes) pushBits(b, 8);
+
   const maxBits = spec.totalData * 8;
   pushBits(0, Math.min(4, maxBits - bits.length));
   while (bits.length % 8 !== 0) bits.push(0);
@@ -88,14 +87,13 @@ function buildMatrix(text) {
     p++;
   }
 
-  // Split into blocks & compute EC
-  const blockLen = Math.floor(spec.totalData / spec.blocks);
+  const baseLen = Math.floor(spec.totalData / spec.blocks);
+  const remainder = spec.totalData % spec.blocks;
   const dataBlocks = [];
   const ecBlocks = [];
   let offset = 0;
   for (let b = 0; b < spec.blocks; b++) {
-    const extra = b >= spec.blocks - (spec.totalData % spec.blocks) ? 1 : 0;
-    const len = blockLen + extra;
+    const len = baseLen + (b >= spec.blocks - remainder ? 1 : 0);
     const chunk = dataBytes.slice(offset, offset + len);
     offset += len;
     dataBlocks.push(chunk);
@@ -114,15 +112,6 @@ function buildMatrix(text) {
   const size = spec.size;
   const grid = Array.from({ length: size }, () => Array(size).fill(null));
   const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-  const placeFinder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++) {
-      for (let c = -1; c <= 7; c++) {
-        const r = r0 + r, c = c0 + c;
-      }
-    }
-  };
-  void placeFinder;
 
   const drawFinder = (r0, c0) => {
     for (let dr = -1; dr <= 7; dr++) {
@@ -143,18 +132,15 @@ function buildMatrix(text) {
   drawFinder(0, size - 7);
   drawFinder(size - 7, 0);
 
-  // Timing patterns
   for (let i = 8; i < size - 8; i++) {
     const val = i % 2 === 0 ? 1 : 0;
     if (!reserved[6][i]) { grid[6][i] = val; reserved[6][i] = true; }
     if (!reserved[i][6]) { grid[i][6] = val; reserved[i][6] = true; }
   }
 
-  // Dark module
   grid[size - 8][8] = 1;
   reserved[size - 8][8] = true;
 
-  // Reserve format info areas
   for (let i = 0; i < 9; i++) {
     if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
   }
@@ -163,7 +149,6 @@ function buildMatrix(text) {
     reserved[size - 1 - i][8] = true;
   }
 
-  // Data placement (mask 0: (r + c) % 2 === 0)
   let bitIdx = 0;
   let dirUp = true;
   for (let col = size - 1; col > 0; col -= 2) {
@@ -177,14 +162,12 @@ function buildMatrix(text) {
           ? (finalBytes[byteIdx] >> (7 - (bitIdx % 8))) & 1
           : 0;
         bitIdx++;
-        const masked = (r + c) % 2 === 0 ? bit ^ 1 : bit;
-        grid[r][c] = masked;
+        grid[r][c] = (r + c) % 2 === 0 ? bit ^ 1 : bit;
       }
     }
     dirUp = !dirUp;
   }
 
-  // Format bits for ECC Level M (00) + Mask 0 (000) -> BCH (15,5) = 0x5412
   const fmt = 0x5412;
   const fmtBit = (k) => (fmt >> (14 - k)) & 1;
   for (let i = 0; i <= 5; i++) grid[8][i] = fmtBit(i);
