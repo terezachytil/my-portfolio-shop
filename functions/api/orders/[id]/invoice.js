@@ -24,7 +24,7 @@ function buildSpdPayload({ iban, amountCzk, variableSymbol, sellerName, message 
     "CC:CZK",
   ];
   if (variableSymbol) parts.push(`X-VS:${sanitizeSpdText(variableSymbol)}`);
-  if (sellerName) parts.push(`RN:${sanitizeSpdText(sellerName).slice(0, 12)}`);
+  if (sellerName) parts.push(`RN:${sanitizeSpdText(sellerName).slice(0, 35)}`);
   if (message) parts.push(`MSG:${sanitizeSpdText(message).slice(0, 12)}`);
   return parts.join("*");
 }
