@@ -24,8 +24,11 @@ function buildSpdPayload({ iban, amountCzk, variableSymbol, sellerName, message 
     "CC:CZK",
   ];
   if (variableSymbol) parts.push(`X-VS:${sanitizeSpdText(variableSymbol)}`);
-  if (sellerName) parts.push(`RN:${sanitizeSpdText(sellerName).slice(0, 35)}`);
-  if (message) parts.push(`MSG:${sanitizeSpdText(message).slice(0, 12)}`);
+ const shortName = sanitizeSpdText(String(sellerName || "").replace(/^MgA\.?\s*/i, ""))
+  .slice(0, 16)
+  .trim();
+if (shortName) parts.push(`RN:${shortName}`);
+// Optional: omit MSG: to save ~13 bytes (X-VS already carries the invoice/VS)
   return parts.join("*");
 }
 
