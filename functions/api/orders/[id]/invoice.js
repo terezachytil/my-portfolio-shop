@@ -99,7 +99,8 @@ const dueDate = issueDate;
   <div class="row">
     <div>
       <h1>Invoice ${escapeHtml(invoiceNumber)}</h1>
-      <p>Status: <strong>${escapeHtml(order.status)}</strong></p>
+      <p><strong>Issue date:</strong> ${issueDate}</p>
+      <p><strong>Due date:</strong> ${dueDate}</p>
     </div>
     <div style="text-align:right;">
       <strong>${escapeHtml(sellerName)}</strong><br/>
