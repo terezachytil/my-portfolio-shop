@@ -68,7 +68,16 @@ try {
 } catch (err) {
   qrMarkup = `<p class="qr-box">QR error: ${escapeHtml(err?.message || "unknown")}<br/>${escapeHtml(spdPayload)}</p>`;
 }
+const formatDate = (d) =>
+  new Intl.DateTimeFormat("cs-CZ", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(d);
 
+const issueDateObj = order.created_at ? new Date(order.created_at) : new Date();
+const issueDate = formatDate(issueDateObj);
+const dueDate = issueDate;
   const html = `<!doctype html>
 <html lang="en">
 <head>
