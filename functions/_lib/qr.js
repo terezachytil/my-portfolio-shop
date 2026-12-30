@@ -130,7 +130,22 @@ function buildMatrix(text) {
 
   drawFinder(0, 0);
   drawFinder(0, size - 7);
-  drawFinder(size - 7, 0);
+  drawFinder(size - 7, 0);// Alignment pattern for Versions 2..6 (bottom-right)
+const alignCenters = { 2: 18, 3: 22, 4: 26, 5: 30, 6: 34 };
+const version = (size - 17) / 4;
+const ac = alignCenters[version];
+if (ac) {
+  for (let dr = -2; dr <= 2; dr++) {
+    for (let dc = -2; dc <= 2; dc++) {
+      const r = ac + dr;
+      const c = ac + dc;
+      const border = Math.abs(dr) === 2 || Math.abs(dc) === 2;
+      const center = dr === 0 && dc === 0;
+      grid[r][c] = border || center ? 1 : 0;
+      reserved[r][c] = true;
+    }
+  }
+}
 
   for (let i = 8; i < size - 8; i++) {
     const val = i % 2 === 0 ? 1 : 0;
