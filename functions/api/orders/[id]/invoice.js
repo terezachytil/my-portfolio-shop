@@ -59,12 +59,12 @@ export async function onRequestGet(context) {
     message: invoiceNumber,
   });
 
-  let qrMarkup = `<p class="qr-box">QR payload too long for compact encoder: ${escapeHtml(spdPayload)}</p>`;
-  try {
-    qrMarkup = qrSvg(spdPayload, 190);
-  } catch {
-    // Keep text fallback if payload exceeds Version 4 capacity
-  }
+  let qrMarkup = `<p class="qr-box">QR unavailable: ${escapeHtml(spdPayload)}</p>`;
+try {
+  qrMarkup = qrSvg(spdPayload, 190);
+} catch (err) {
+  qrMarkup = `<p class="qr-box">QR error: ${escapeHtml(err?.message || "unknown")}<br/>${escapeHtml(spdPayload)}</p>`;
+}
 
   const html = `<!doctype html>
 <html lang="en">
