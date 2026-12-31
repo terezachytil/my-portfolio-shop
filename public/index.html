@@ -1000,10 +1000,16 @@
         const replace = () => {
           const p = PRODUCTS.find((item) => item.id === img.dataset.productId);
           console.warn("Missing image, falling back to canvas:", img.src);
+          const wrap = document.createElement("div");
+          wrap.className = "relative w-full h-full";
           const c = document.createElement("canvas");
           c.className = img.className;
           paintProductCanvas(c, p, "silhouette");
-          img.replaceWith(c);
+          const badge = document.createElement("span");
+          badge.className = "absolute bottom-2 left-2 font-mono-code text-[10px] bg-black/80 text-zinc-300 px-2 py-0.5";
+          badge.textContent = `Missing: ${p ? p.image : img.src}`;
+          wrap.append(c, badge);
+          img.replaceWith(wrap);
         };
         img.addEventListener("error", replace);
         if (img.complete && img.naturalWidth === 0) replace();
