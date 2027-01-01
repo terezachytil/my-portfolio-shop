@@ -650,6 +650,7 @@
         hours: "18 hours of machine embroidery, hand-smocking and sewing",
         materials: "Ultra light-weight silky nylon fabric, rayon embroidery thread, adjustable grosgrain harness straps",
         image: "./assets/MCH_zastera.webp",
+        hoverImage: "./assets/zastera-hover.webp",
         description: "A folk-inspired utility apron belted around the waist, turning the body into a portable rack where everyday essentials can be hooked and carried. Rooted in the traditional Czech apron, it reimagines domestic storage as wearable hardware for life without permanent closets."
       },
       {
@@ -660,6 +661,7 @@
         hours: "50 hours of machine embroidery, hand-smocking and sewing plus some metal work on top",
         materials: "silky nylon fabric, rayon embroidery thread, adjustable grosgrain harness straps, aluminium bones",
         image: "./assets/MCH_Krabnice.webp",
+        hoverImage: "./assets/krabnice-hover.webp",
         description: "An ultra strong carrier designed to wrap, secure, and transport standard moving boxes with the dignity of an heirloom trunk. It elevates the most disposable symbol of modern renting into a durable, reusable object made for constant relocation."
       },
       {
@@ -670,6 +672,7 @@
         hours: "25 hours of machine embroidery, hand-smocking and sewing",
         materials: "Ultra light-weight silky nylon fabric, polyester mesh, rayon embroidery thread, adjustable grosgrain harness straps, ropes and metal components",
         image: "./assets/MCH_Perisnice.webp",
+        hoverImage: "./assets/perisnice-hover.webp",
         description: "A long, raincoat-like outer shell engineered to carry duvets and pillows on your back while shielding them from the elements. Blending the silhouette of wet-weather gear with the traditional peřina, it literally turns your bedroom into something you can wear out the door."
       }
     ];
@@ -1050,6 +1053,7 @@
         <article class="group cursor-pointer space-y-4" data-product-id="${item.id}" tabindex="0" role="button" aria-label="Open ${item.name}">
           <div class="relative aspect-[4/5] w-full bg-[#111114] border border-[#222227] overflow-hidden">
             <img src="${item.image}" alt="${item.name}" data-product-id="${item.id}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy" />
+            <img src="${item.hoverImage}" alt="${item.name} hover view" class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none "loading="lazy" onerror="this.style.display='none'" />
             <canvas data-macro-id="${item.id}" class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></canvas>
             <span class="absolute top-3 right-3 font-mono-code text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 bg-[#09090b]/85 border border-[#222227] text-zinc-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               Macro Stitch
