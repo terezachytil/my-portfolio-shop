@@ -1399,8 +1399,12 @@
     svg.style.width = h1Width + "px";
     svg.style.maxWidth = "100%";
   }
-  window.addEventListener("DOMContentLoaded", syncHeroLogoWidth);
+  syncHeroLogoWidth();
+  window.addEventListener("load", syncHeroLogoWidth);
   window.addEventListener("resize", syncHeroLogoWidth);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHeroLogoWidth);
+  }
 </script>
 </body>
 </html>
