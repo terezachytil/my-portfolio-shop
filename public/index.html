@@ -734,7 +734,7 @@
       bag: [{ productId: PRODUCTS[1].id, size: "M", customDims: "", note: "", thread: "silver", qty: 1 }],
       orders: [{
         id: "SL-2026-104", vs: "2026104", customer: "Klára Nováková",
-        zone: "CZ", total: 7289, status: "Paid", items: ["Metallic Smocked Hobo Bag (M)"]
+        zone: "CZ", total: 14889, status: "Paid", items: ["Závěsnice / The Hangeress (M)"]
       }],
       lastOrder: null
     };
@@ -778,47 +778,97 @@
       window.addEventListener("resize", resize);
       resize();
       const logoPath = new Path2D("M412.98,11.91c-41.09-4.47-76.82,13.99-125.95,69.38-48.83,55.08-111.06,74.14-232.84,78.31-16.97.6-33.05,0-40.79,0-12.51,0-13.4-2.08-13.4-4.17,0-2.98,1.79-4.17,13.4-4.17,89.92,0,140.54-15.19,206.94-89.03C260.53,17.57,297.46,1.79,351.35.3c23.52-.6,50.32.89,62.83,2.98,6.85,1.19,8.63,3.28,8.34,5.96-.3,2.38-1.49,3.57-9.53,2.68ZM886.71,7.44c5.06,0,7.44,2.38,1.79,6.55l-69.67,52.7c64.02-4.76,209.92-5.06,209.92,33.94,0,36.33-127.14,58.96-372.49,58.96-191.16,0-276.31-8.63-276.31-33.05,0-27.39,106.6-60.74,106.6-96.47,0-12.51-11.02-19.95-33.94-18.16-7.44.6-8.93-1.19-8.93-3.28,0-2.68,1.79-4.17,8.93-5.06,11.61-1.49,41.69-3.57,62.23-3.57,35.13,0,55.08,10.72,55.38,27.99.6,41.69-103.62,71.16-103.62,93.2,0,19.35,66.7,28.58,223.31,28.58s251.01-19.65,251.01-49.13c0-26.2-45.26-31.86-203.07-17.57-13.1,1.19-13.7-3.28-5.36-10.42l69.38-59.55c5.36-4.47,7.74-5.66,15.19-5.66h69.67ZM583,86.94c-17.87,14.59-31.56,22.03-45.56,23.82-8.93,1.19-10.42,1.79-10.42,4.17,0,1.79.89,3.28,10.42,4.17,6.25.6,16.38.6,26.5.6,35.73,0,69.97-8.93,99.15-33.05l34.54-28.58c5.66-4.47,3.28-6.55-1.79-6.55h-60.74c-7.44,0-9.83,1.19-15.19,5.66l-36.92,29.78ZM730.98,30.37l16.08-13.1c5.66-4.47,3.28-6.55-1.79-6.55h-60.74c-7.44,0-9.83,1.19-15.19,5.66l-16.08,13.1c-5.96,4.76-3.28,6.55,1.79,6.55h60.74c7.44,0,9.83-1.19,15.19-5.66ZM1032.61,166.15c14.89,0,27.39-6.25,27.39-13.99s-12.51-13.7-27.39-13.7-27.99,6.25-27.99,13.7,12.51,13.99,27.99,13.99ZM259.64,166.15c14.89,0,27.39-6.25,27.39-13.99s-12.51-13.7-27.39-13.7-27.99,6.25-27.99,13.7,12.51,13.99,27.99,13.99Z");
-     function draw() {
-        t += 0.006;
-        const grad = ctx.createRadialGradient(
-          w * (0.5 + Math.sin(t * 0.7) * 0.12),
-          h * (0.45 + Math.cos(t * 0.5) * 0.08),
-          40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85
-        );
-        grad.addColorStop(0, "#1f1f26");
-        grad.addColorStop(0.5, "#101014");
-        grad.addColorStop(1, "#09090b");
+
+      // Sophisticated muted editorial stops (no primary or secondary hues)
+      const palette = [
+        [155, 128, 116], // Dust & Ember (#9B8074)
+        [142, 104, 101], // Dusty Rose (#8E6865)
+        [172, 141, 154], // Muted Cloud (#AC8D9A)
+        [135, 163, 163], // Muted Cloud slate (#87A3A3)
+        [145, 140, 169], // Midnight Mist (#918CA9)
+        [94, 67, 93]     // Stone Mint plum (#5E435D)
+      ];
+
+      function lerpRgb(a, b, k) {
+        const r = Math.round(a[0] + (b[0] - a[0]) * k);
+        const g = Math.round(a[1] + (b[1] - a[1]) * k);
+        const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+        return `${r}, ${g}, ${bl}`;
+      }
+
+      function draw() {
+        t += 0.008;
+
+        const n = palette.length;
+        const posA = (t * 0.65) % n;
+        const idxA = Math.floor(posA);
+        const rgbA = lerpRgb(palette[idxA], palette[(idxA + 1) % n], posA - idxA);
+
+        const posB = (t * 0.65 + 2.2) % n;
+        const idxB = Math.floor(posB);
+        const rgbB = lerpRgb(palette[idxB], palette[(idxB + 1) % n], posB - idxB);
+
+        const posC = (t * 0.65 + 4.1) % n;
+        const idxC = Math.floor(posC);
+        const rgbC = lerpRgb(palette[idxC], palette[(idxC + 1) % n], posC - idxC);
+
+        // Full-canvas drifting editorial gradient over dark ground
+        const gx = w * (0.5 + Math.sin(t * 0.85) * 0.28);
+        const gy = h * (0.46 + Math.cos(t * 0.65) * 0.22);
+        const grad = ctx.createRadialGradient(gx, gy, 40, w * 0.5, h * 0.5, Math.max(w, h) * 1.02);
+        grad.addColorStop(0, `rgba(${rgbA}, 0.72)`);
+        grad.addColorStop(0.55, `rgba(${rgbB}, 0.52)`);
+        grad.addColorStop(1, "rgba(31, 20, 13, 0.94)");
+        ctx.fillStyle = "#09090b";
+        ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        const stepX = 56, stepY = 44;
-        ctx.lineWidth = 0.8;
-        for (let y = -stepY; y < h + stepY; y += stepY) {
-          ctx.beginPath();
-          for (let x = -stepX; x <= w + stepX; x += stepX / 2) {
-            const py = y + Math.sin(x * 0.008 + t + y * 0.01) * 9;
-            if (x === -stepX) ctx.moveTo(x, py); else ctx.lineTo(x, py);
-          }
-          ctx.strokeStyle = "rgba(244, 244, 245, 0.06)";
-          ctx.stroke();
-        }
+        // Soft diagonal depth veil
+        const diag = ctx.createLinearGradient(0, 0, w, h);
+        diag.addColorStop(0, `rgba(${rgbC}, 0.45)`);
+        diag.addColorStop(0.5, "rgba(9, 9, 11, 0.08)");
+        diag.addColorStop(1, `rgba(${rgbA}, 0.42)`);
+        ctx.fillStyle = diag;
+        ctx.fillRect(0, 0, w, h);
 
-        const logoStepX = 128, logoStepY = 64;
-        const logoScale = 0.06;
+        // Repeating Sassy Liberation logo tiles
+        const logoStepX = 136, logoStepY = 72;
+        const logoScale = 0.072;
         for (let y = 0; y < h + logoStepY; y += logoStepY) {
           for (let x = -logoStepX; x < w + logoStepX; x += logoStepX) {
             const px = x + ((Math.round(y / logoStepY)) % 2) * (logoStepX / 2);
-            const py = y + Math.sin(px * 0.008 + t + y * 0.01) * 9;
-            const alpha = 0.05 + 0.08 * Math.sin(t * 1.4 + px * 0.01 + py * 0.01);
+            const py = y + Math.sin(t * 1.2 + px * 0.008) * 6;
+            const alpha = 0.16 + 0.14 * Math.sin(t * 1.6 + px * 0.01 + py * 0.01);
             ctx.save();
             ctx.translate(px, py);
             ctx.scale(logoScale, logoScale);
             ctx.translate(-530, -83.075);
-            ctx.fillStyle = `rgba(228, 228, 231, ${alpha.toFixed(3)})`;
+            ctx.fillStyle = `rgba(241, 225, 194, ${alpha.toFixed(3)})`;
             ctx.fill(logoPath);
             ctx.restore();
           }
         }
+
+        // Dashed atelier sewing/basting lines curving with the logo wave
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -(t * 14);
+        ctx.lineWidth = 1;
+        const stitchSpacing = 72;
+        const segLen = 24;
+        for (let y = stitchSpacing * 0.5; y < h + stitchSpacing; y += stitchSpacing) {
+          ctx.strokeStyle = "rgba(241, 225, 194, 0.16)";
+          ctx.beginPath();
+          for (let x = 0; x <= w + segLen; x += segLen) {
+            const curveY = y + Math.sin(t * 1.2 + x * 0.008) * 6;
+            if (x === 0) ctx.moveTo(x, curveY);
+            else ctx.lineTo(x, curveY);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
         requestAnimationFrame(draw);
       }
       requestAnimationFrame(draw);
@@ -835,7 +885,7 @@
       ctx.fillRect(0, 0, w, h);
 
       if (mode === "macro") {
-        if (product.id === "realitak-cushion") {
+        if (product.id === "Peřišnice") {
           ctx.strokeStyle = "rgba(244,244,245,0.22)";
           ctx.lineWidth = 3;
           for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
@@ -848,7 +898,7 @@
           ctx.fillStyle = "rgba(244,244,245,0.85)";
           ctx.font = "700 32px Syne, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("REALITÁK ŽEHNEJ NÁM", w / 2, h / 2 + 10);
+          ctx.fillText("PEŘIŠNICE // PRAGUE", w / 2, h / 2 + 10);
         } else {
           const step = 64;
           for (let y = -step; y < h + step; y += step) {
@@ -906,13 +956,13 @@
       ctx.fillStyle = "rgba(39,39,46,0.55)";
       ctx.lineWidth = 2;
 
-      if (product.id === "hobo-bag") {
+      if (product.id === "Nákupnice") {
         ctx.beginPath();
         ctx.moveTo(-170, -180); ctx.bezierCurveTo(-190, 180, 190, 180, 170, -180);
         ctx.quadraticCurveTo(0, -30, -170, -180); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = "rgba(244,244,245,0.22)";
         for (let r = 60; r <= 160; r += 26) { ctx.beginPath(); ctx.arc(0, -10, r, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
-      } else if (product.id === "balloon-dress") {
+      } else if (product.id === "Závěsnice") {
         ctx.beginPath();
         ctx.moveTo(-75, -270); ctx.lineTo(-95, -120);
         ctx.moveTo(75, -270); ctx.lineTo(95, -120); ctx.stroke();
@@ -922,7 +972,7 @@
         ctx.bezierCurveTo(-220, 240, -230, 40, -100, -120); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = "rgba(244,244,245,0.25)";
         for (let y = -100; y <= 20; y += 20) { ctx.beginPath(); ctx.moveTo(-98, y); ctx.lineTo(98, y); ctx.stroke(); }
-      } else if (product.id === "puffer-cape") {
+      } else if (product.id === "Krábnice") {
         ctx.beginPath();
         ctx.moveTo(-90, -240); ctx.bezierCurveTo(-260, -120, -270, 190, -140, 280);
         ctx.lineTo(140, 280); ctx.bezierCurveTo(270, 190, 260, -120, 90, -240);
