@@ -1110,11 +1110,19 @@
 
     function renderProductDetail() {
       const product = PRODUCTS.find((p) => p.id === state.selectedProductId) || PRODUCTS[0];
-      const modes = [
-        { key: "silhouette", label: "01 Silhouette" },
-        { key: "macro", label: "02 Macro Stitch" },
-        { key: "spec", label: "03 Studio Spec" }
-      ];
+         const photos = (item.gallery && item.gallery.length)
+  ? item.gallery
+  : [item.image, item.hoverImage].filter(Boolean);
+
+// Main photo
+mainImg.src = photos[0];
+
+// Thumbnail strip
+thumbsContainer.innerHTML = photos.map((src, idx) => `
+  <button type="button" data-gallery-idx="${idx}" class="border border-[#222227] overflow-hidden">
+    <img src="${src}" alt="${item.name} view ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />
+  </button>
+`).join("");
       const activeMode = modes[state.thumbIndex % modes.length];
 
       document.getElementById("detail-sku").textContent = `ARCHIVE // ${product.sku}`;
@@ -1127,21 +1135,20 @@
 
       const stage = document.getElementById("detail-main-stage");
       stage.innerHTML = "";
-      if (activeMode.key === "silhouette") {
-        const img = document.createElement("img");
-        img.src = product.image; img.alt = product.name; img.className = "w-full h-full object-cover";
-        img.addEventListener("error", () => {
-          const c = document.createElement("canvas");
-          c.className = "w-full h-full object-cover block";
-          paintProductCanvas(c, product, "silhouette");
-          img.replaceWith(c);
-        });
-        stage.appendChild(img);
-      } else {
-        const c = document.createElement("canvas");
-        c.className = "w-full h-full object-cover block";
-        paintProductCanvas(c, product, activeMode.key);
-        stage.appendChild(c);
+
+      const img = document.createElement("img");
+      img.src = activeMode.src || product.image;
+      img.alt = `${product.name} — ${activeMode.label}`;
+      img.className = "w-full h-full object-cover";
+
+      img.addEventListener("error", () => {
+      const c = document.createElement("canvas");
+      c.className = "w-full h-full object-cover block";
+      paintProductCanvas(c, product, activeMode.key);
+      img.replaceWith(c);
+      });
+
+stage.appendChild(img);
       }
 
       const thumbsEl = document.getElementById("detail-thumbs");
