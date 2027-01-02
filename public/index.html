@@ -1114,15 +1114,11 @@
   ? item.gallery
   : [item.image, item.hoverImage].filter(Boolean);
 
-// Main photo
-mainImg.src = photos[0];
-
-// Thumbnail strip
-thumbsContainer.innerHTML = photos.map((src, idx) => `
-  <button type="button" data-gallery-idx="${idx}" class="border border-[#222227] overflow-hidden">
-    <img src="${src}" alt="${item.name} view ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />
-  </button>
-`).join("");
+      const modes = [
+  { key: "silhouette", label: "01 Silhouette", src: product.image },
+  { key: "macro", label: "02 Macro Stitch", src: product.hoverImage || (product.gallery && product.gallery[1]) || product.image },
+  { key: "spec", label: "03 Studio Spec", src: (product.gallery && product.gallery[2]) || product.hoverImage || product.image }
+];
       const activeMode = modes[state.thumbIndex % modes.length];
 
       document.getElementById("detail-sku").textContent = `ARCHIVE // ${product.sku}`;
