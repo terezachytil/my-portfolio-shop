@@ -1108,44 +1108,55 @@
       });
     }
 
-    function renderProductDetail() {
-      const product = PRODUCTS.find((p) => p.id === state.selectedProductId) || PRODUCTS[0];
-         const photos = (item.gallery && item.gallery.length)
-  ? item.gallery
-  : [item.image, item.hoverImage].filter(Boolean);
+   function renderProductDetail() {
+  const product = PRODUCTS.find((p) => p.id === state.selectedProductId) || PRODUCTS[0];
 
-      const modes = [
-  { key: "silhouette", label: "01 Silhouette", src: product.image },
-  { key: "macro", label: "02 Macro Stitch", src: product.hoverImage || (product.gallery && product.gallery[1]) || product.image },
-  { key: "spec", label: "03 Studio Spec", src: (product.gallery && product.gallery[2]) || product.hoverImage || product.image }
-];
-      const activeMode = modes[state.thumbIndex % modes.length];
+  const modes = [
+    { key: "silhouette", label: "01 Silhouette", src: product.image },
+    { key: "macro", label: "02 Macro Stitch", src: product.hoverImage || (product.gallery && product.gallery[1]) || product.image },
+    { key: "spec", label: "03 Studio Spec", src: (product.gallery && product.gallery[2]) || product.hoverImage || product.image }
+  ];
+  const activeMode = modes[state.thumbIndex % modes.length];
 
-      document.getElementById("detail-sku").textContent = `ARCHIVE // ${product.sku}`;
-      document.getElementById("detail-title").textContent = product.name;
-      document.getElementById("detail-price").textContent = formatCZK(product.price);
-      document.getElementById("detail-price-eur").textContent = `~€${product.eurPrice}`;
-      document.getElementById("detail-desc").textContent = product.description;
-      document.getElementById("detail-hours").textContent = product.hours;
-      document.getElementById("detail-materials").textContent = product.materials;
+  document.getElementById("detail-sku").textContent = `ARCHIVE // ${product.sku}`;
+  document.getElementById("detail-title").textContent = product.name;
+  document.getElementById("detail-price").textContent = formatCZK(product.price);
+  document.getElementById("detail-price-eur").textContent = `~€${product.eurPrice}`;
+  document.getElementById("detail-desc").textContent = product.description;
+  document.getElementById("detail-hours").textContent = product.hours;
+  document.getElementById("detail-materials").textContent = product.materials;
 
-      const stage = document.getElementById("detail-main-stage");
-      stage.innerHTML = "";
+  const stage = document.getElementById("detail-main-stage");
+  stage.innerHTML = "";
 
-      const img = document.createElement("img");
-      img.src = activeMode.src || product.image;
-      img.alt = `${product.name} — ${activeMode.label}`;
-      img.className = "w-full h-full object-cover";
+  const img = document.createElement("img");
+  img.src = activeMode.src || product.image;
+  img.alt = `${product.name} — ${activeMode.label}`;
+  img.className = "w-full h-full object-cover";
 
-      img.addEventListener("error", () => {
-      const c = document.createElement("canvas");
-      c.className = "w-full h-full object-cover block";
-      paintProductCanvas(c, product, activeMode.key);
-      img.replaceWith(c);
-      });
+  img.addEventListener("error", () => {
+    const c = document.createElement("canvas");
+    c.className = "w-full h-full object-cover block";
+    paintProductCanvas(c, product, activeMode.key);
+    img.replaceWith(c);
+  });
 
-stage.appendChild(img);
+  stage.appendChild(img);
+
+  const thumbsEl = document.getElementById("detail-thumbs");
+  thumbsEl.innerHTML = modes.map((m, idx) => `
+    <button type="button" data-thumb-idx="${idx}" class="thumb-btn relative aspect-[4/5] bg-[#111114] overflow-hidden border transition ${
+      idx === state.thumbIndex ? "border-white opacity-100" : "border-[#222227] opacity-60 hover:opacity-100"
+    }">
+      ${
+        m.key === "silhouette"
+          ? `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover block" onerror="this.style.display='none'" />`
+          : `<canvas data-thumb-mode="${m.key}" class="w-full h-full object-cover block"></canvas>`
       }
+      <span class="absolute bottom-2 left-2 font-mono-code text-[9px] uppercase tracking-[0.12em] bg-[#09090b]/80 px-1.5 py-0.5 text-zinc-200">${m.label}</span>
+    </button>
+  `).join("");
+}
 
       const thumbsEl = document.getElementById("detail-thumbs");
       thumbsEl.innerHTML = modes.map((m, idx) => `
