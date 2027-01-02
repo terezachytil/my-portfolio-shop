@@ -1158,24 +1158,6 @@
   `).join("");
 }
 
-      const thumbsEl = document.getElementById("detail-thumbs");
-      thumbsEl.innerHTML = modes.map((m, idx) => `
-        <button type="button" data-thumb-idx="${idx}" class="thumb-btn relative aspect-[4/5] bg-[#111114] overflow-hidden border transition ${
-          idx === state.thumbIndex ? "border-white opacity-100" : "border-[#222227] opacity-60 hover:opacity-100"
-        }">
-          ${
-            m.key === "silhouette"
-              ? `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover block" onerror="this.style.display='none'" />`
-              : `<canvas data-thumb-mode="${m.key}" class="w-full h-full object-cover block"></canvas>`
-          }
-          <span class="absolute bottom-2 left-2 font-mono-code text-[9px] uppercase tracking-[0.12em] bg-[#09090b]/80 px-1.5 py-0.5 text-zinc-200">${m.label}</span>
-        </button>
-      `).join("");
-      thumbsEl.querySelectorAll("canvas[data-thumb-mode]").forEach((c) => paintProductCanvas(c, product, c.dataset.thumbMode));
-      thumbsEl.querySelectorAll(".thumb-btn").forEach((btn) => {
-        btn.addEventListener("click", () => { state.thumbIndex = Number(btn.dataset.thumbIdx); renderProductDetail(); });
-      });
-
       document.querySelectorAll(".size-btn").forEach((btn) => {
         const active = btn.dataset.size === state.size;
         btn.className = `size-btn py-2.5 text-xs font-mono-code border transition ${
